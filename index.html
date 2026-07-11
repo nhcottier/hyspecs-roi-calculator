@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hyspecs Electrification ROI Calculator</title>
+    <meta
+      name="description"
+      content="Model the operating cost, emissions impact, and simple payback for replacing PTO idling with Hyspecs electrification solutions."
+    />
+    <meta property="og:title" content="Hyspecs Electrification ROI Calculator" />
+    <meta
+      property="og:description"
+      content="Estimate diesel, maintenance, emissions, and payback assumptions for hydraulic and electric drive projects."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/social-preview.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hyspecs Electrification ROI Calculator" />
+    <meta
+      name="twitter:description"
+      content="Estimate diesel, maintenance, emissions, and payback assumptions for hydraulic and electric drive projects."
+    />
+    <meta name="twitter:image" content="assets/social-preview.jpg" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="icon" type="image/png" href="assets/favicon-64.png" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css?v=20260709-hero-heading" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="panel intro" aria-labelledby="title">
+        <div class="brand">
+          <img class="brand-logo" src="assets/hyspecs-logo-negative.png?v=20260709-cropped" alt="Hyspecs" />
+          <div>
+            <p class="brand-sub">Hydraulic and electric drive ROI modelling</p>
+          </div>
+        </div>
+        <div class="intro-grid">
+          <div>
+            <h1 id="title">Electrification ROI Calculator</h1>
+            <p class="lede">
+              Model the cost of PTO idling across your fleet, then adjust the fixed-cost assumptions
+              to match real maintenance, engine-wear, OH&S, and carbon inputs.
+            </p>
+          </div>
+          <div class="assumption-card">
+            <span class="label-with-help">Base diesel burn <span class="help" tabindex="0" data-help="Diesel consumed per hour while the PTO is idling. This drives the annual diesel litres and energy demand.">?</span></span>
+            <strong><output id="burnRateOutput">7.0</output> L/hr</strong>
+            <input id="burnRate" type="range" min="4" max="10" step="0.1" value="7" />
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <form class="panel controls" id="calculator" aria-label="ROI calculator inputs">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Operation</p>
+              <h2>Fleet inputs</h2>
+            </div>
+            <button class="ghost" type="reset">Reset</button>
+          </div>
+
+          <label class="control">
+            <span class="label-with-help">Diesel price <span class="help" tabindex="0" data-help="Delivered diesel price per litre used to calculate the value of fuel saved.">?</span></span>
+            <strong><output id="dieselPriceOutput">$2.00/L</output></strong>
+            <input id="dieselPrice" type="range" min="1.2" max="4" step="0.05" value="2" />
+          </label>
+
+          <label class="control">
+            <span class="label-with-help">Annual PTO idle hours <span class="help" tabindex="0" data-help="Total hours each truck runs the PTO at idle in a year.">?</span></span>
+            <strong><output id="idleHoursOutput">1,000 hrs</output></strong>
+            <input id="idleHours" type="range" min="100" max="1800" step="25" value="1000" />
+          </label>
+
+          <label class="control">
+            <span class="label-with-help">Fleet size <span class="help" tabindex="0" data-help="Number of trucks included in the fleet-wide totals.">?</span></span>
+            <strong><output id="fleetSizeOutput">1 truck</output></strong>
+            <input id="fleetSize" type="range" min="1" max="100" step="1" value="1" />
+          </label>
+
+          <div class="section-head fixed-head">
+            <div>
+              <p class="eyebrow">Editable assumptions</p>
+              <h2>Fixed costs per truck</h2>
+            </div>
+          </div>
+
+          <div class="money-grid">
+            <label>
+              <span class="label-with-help">Hydraulic maintenance <span class="help" tabindex="0" data-help="Annual hydraulic maintenance cost per truck avoided or reduced by electrification.">?</span></span>
+              <input id="hydraulicMaintenance" type="number" min="0" step="250" value="2000" />
+            </label>
+            <label>
+              <span class="label-with-help">Engine wear / AdBlue <span class="help" tabindex="0" data-help="Annual engine wear, servicing and AdBlue cost per truck attributed to PTO idling.">?</span></span>
+              <input id="engineWear" type="number" min="0" step="250" value="2000" />
+            </label>
+            <label>
+              <span class="label-with-help">OH&S / driver costs <span class="help" tabindex="0" data-help="Annual safety, driver exposure, noise or site compliance cost allowance per truck.">?</span></span>
+              <input id="ohsCost" type="number" min="0" step="250" value="2000" />
+            </label>
+            <label>
+              <span class="label-with-help">Carbon liability <span class="help" tabindex="0" data-help="Annual carbon, emissions reporting or internal carbon cost per truck.">?</span></span>
+              <input id="carbonLiability" type="number" min="0" step="50" value="0" />
+            </label>
+          </div>
+
+          <div class="section-head fixed-head">
+            <div>
+              <p class="eyebrow">ROI</p>
+              <h2>Investment assumptions</h2>
+            </div>
+          </div>
+
+          <div class="money-grid">
+            <label>
+              <span class="label-with-help">Electrification cost <span class="help" tabindex="0" data-help="Installed cost of the electric PTO or electrification system per truck.">?</span></span>
+              <input id="systemCost" type="number" min="0" step="1000" value="65000" />
+            </label>
+            <label>
+              <span class="label-with-help">Traditional PTO cost <span class="help" tabindex="0" data-help="Cost of the conventional PTO solution. This is subtracted from the electrification cost.">?</span></span>
+              <input id="traditionalPtoCost" type="number" min="0" step="1000" value="15000" />
+            </label>
+            <label>
+              <span class="label-with-help">EECA funding <span class="help" tabindex="0" data-help="Grant or funding contribution. This is subtracted from the net investment.">?</span></span>
+              <input id="eecaFunding" type="number" min="0" step="1000" value="0" />
+            </label>
+            <label>
+              <span class="label-with-help">Analysis period <span class="help" tabindex="0" data-help="Number of years used for the total period cost comparison.">?</span></span>
+              <input id="analysisYears" type="number" min="1" max="15" step="1" value="5" />
+            </label>
+          </div>
+
+          <div class="section-head fixed-head">
+            <div>
+              <p class="eyebrow">Operating cost</p>
+              <h2>Recharging assumptions</h2>
+            </div>
+          </div>
+
+          <div class="money-grid">
+            <label>
+              <span class="label-with-help">Electricity price $/kWh <span class="help" tabindex="0" data-help="Electricity cost per kilowatt-hour for grid or depot charging.">?</span></span>
+              <input id="electricityPrice" type="number" min="0" step="0.01" value="0.25" />
+            </label>
+            <label>
+              <span class="label-with-help">kWh per diesel litre <span class="help" tabindex="0" data-help="Efficiency factor converting displaced diesel litres into electric energy demand. Default allows for diesel engine/PTO losses versus electric-drive efficiency.">?</span></span>
+              <input id="kwhPerDieselLitre" type="number" min="0" step="0.1" value="4.0" />
+            </label>
+            <label>
+              <span class="label-with-help">Annual kWh used <span class="help" tabindex="0" data-help="Calculated from annual diesel litres multiplied by the kWh per diesel litre factor.">?</span></span>
+              <input id="annualKwh" type="text" value="28,000" readonly />
+            </label>
+            <label>
+              <span class="label-with-help">Recharging cost <span class="help" tabindex="0" data-help="Calculated annual plug-in electricity cost. This is included in payback only when Driving recharge L/kWh is set to 0.">?</span></span>
+              <input id="rechargingCost" type="text" value="$3,000" readonly />
+            </label>
+            <label>
+              <span class="label-with-help">Driving recharge L/kWh <span class="help" tabindex="0" data-help="Extra diesel used per kWh when recharge energy is generated from the truck while driving rather than from grid power. Set to 0 for plug-in charging. Any value above 0 switches payback to use extra diesel cost instead of plug-in electricity cost. Typical fuel for driving recharge is about 0.1-0.2 L per kWh.">?</span></span>
+              <input id="drivingRechargeLitresPerKwh" type="number" min="0" step="0.01" value="0" />
+            </label>
+            <label>
+              <span class="label-with-help">Extra driving fuel burn <span class="help" tabindex="0" data-help="Calculated extra diesel litres per year caused by recharging from driving. This fuel cost is included in payback.">?</span></span>
+              <input id="drivingRechargeFuelBurn" type="text" value="0 L" readonly />
+            </label>
+          </div>
+        </form>
+
+        <section class="results">
+          <div class="panel total-card">
+            <p class="eyebrow">Annual cost of inaction</p>
+            <strong id="annualCost">$26,400</strong>
+            <span id="annualCostNote">per year across 1 truck</span>
+          </div>
+
+          <div class="panel action-card">
+            <div>
+              <p class="eyebrow">Share the estimate</p>
+              <h2>Customer summary</h2>
+            </div>
+            <div class="action-row">
+              <button id="printResults" class="action-button primary" type="button">Print / Save PDF</button>
+              <button id="emailResults" class="action-button" type="button">Email results</button>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Diesel wasted</span>
+              <strong id="dieselWasted">7,000 L</strong>
+              <small>per year</small>
+            </article>
+            <article class="metric">
+              <span>CO2 emitted</span>
+              <strong id="co2Emitted">18.8 t</strong>
+              <small>from idling</small>
+            </article>
+            <article class="metric">
+              <span>Total period cost</span>
+              <strong id="periodCost">$132,000</strong>
+              <small id="periodLabel">over 5 years</small>
+            </article>
+            <article class="metric">
+              <span>Simple payback</span>
+              <strong id="payback">2.5 yrs</strong>
+              <small>net of PTO, EECA and recharge</small>
+            </article>
+          </div>
+
+          <div class="panel breakdown">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Per truck, per year</p>
+                <h2>Where the money goes</h2>
+              </div>
+              <strong id="perTruckTotal">$26,400</strong>
+            </div>
+            <div class="bars" id="bars"></div>
+          </div>
+
+          <div class="panel disclaimer">
+            <p class="eyebrow">Assumptions and privacy</p>
+            <h2>Use as an indicative estimate</h2>
+            <p>
+              Results are based only on the values entered in this calculator and are intended for
+              early discussion, not a fixed quote, engineering specification, or guaranteed saving.
+              Actual outcomes depend on duty cycle, vehicle configuration, fuel and electricity
+              pricing, maintenance history, funding eligibility, and installation scope.
+            </p>
+            <p>
+              This page runs in your browser. Hyspecs does not receive the values you enter unless
+              you choose to send or share the results.
+            </p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="script.js?v=20260709-print-report-final"></script>
+  </body>
+</html>
