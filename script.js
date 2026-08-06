@@ -38,7 +38,10 @@ const outputs = {
 const form = document.querySelector("#calculator");
 const printButton = document.querySelector("#printResults");
 const emailButton = document.querySelector("#emailResults");
+const copyrightYear = document.querySelector("#copyrightYear");
 let latestResult = {};
+
+copyrightYear.textContent = new Date().getFullYear();
 
 const defaults = Object.fromEntries(
   Object.entries(inputs).map(([key, input]) => [key, input.defaultValue])
